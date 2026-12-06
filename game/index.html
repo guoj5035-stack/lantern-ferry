@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>夜渡人 · The Night Ferryman</title>
+<meta name="description" content="《夜渡人》——一款手绘风点击冒险游戏：点亮引航灯，解开雾锁，渡雾而行。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">灯</span>
+      <div class="brand-text">
+        <h1>夜渡人</h1>
+        <p>The Night Ferryman</p>
+      </div>
+    </div>
+    <div id="scene-name" aria-live="polite">渡口</div>
+    <nav class="top-actions" aria-label="游戏菜单">
+      <button id="btn-hint" type="button" title="提示 (H)">提示</button>
+      <button id="btn-sound" type="button" title="声音 (M)" aria-pressed="true">声音开</button>
+      <button id="btn-restart" type="button" title="重新开始">重开</button>
+    </nav>
+  </header>
+
+  <div id="objective" role="status">
+    <span class="objective-label">目标</span>
+    <span id="objective-text">去渡口找沈伯问问雾夜的事。</span>
+  </div>
+
+  <main id="stage-wrap">
+    <div id="stage" aria-label="游戏场景">
+      <img id="scene-img" alt="" draggable="false">
+      <div id="fx-layer" aria-hidden="true"></div>
+      <div id="hotspots"></div>
+      <div id="tooltip" hidden></div>
+
+      <section id="title-screen" aria-label="标题画面">
+        <div class="title-card">
+          <p class="title-kicker">手绘点击冒险 · POINT &amp; CLICK</p>
+          <h2>夜渡人</h2>
+          <p class="title-sub">The Night Ferryman</p>
+          <p class="title-story">雾起三夜，引航灯熄。学徒阿渡要在天亮之前点亮灯塔、解开雾锁，把定雾珠送回河神祠——否则渡船再也过不了河。</p>
+          <div class="title-buttons">
+            <button id="btn-start" type="button">开始渡河</button>
+            <button id="btn-continue" type="button" hidden>继续上次</button>
+          </div>
+          <p class="title-help">鼠标点击热点探索 · 方向键 / Tab 移动焦点 · 回车确认 · 数字键选对话 · H 提示 · M 静音</p>
+        </div>
+      </section>
+
+      <section id="puzzle-panel" hidden aria-label="灯色转盘">
+        <div class="puzzle-card">
+          <h3>引航灯 · 灯色转盘</h3>
+          <p class="puzzle-note">转动三只转盘，为灯光罩上颜色。雾锁认得的灯色，壁画上写着。</p>
+          <div id="dial-row"></div>
+          <div id="dial-preview" aria-live="polite"></div>
+          <div class="puzzle-buttons">
+            <button id="btn-dial-check" type="button">试灯</button>
+            <button id="btn-dial-close" type="button">离开转盘</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="ending-panel" hidden aria-label="结局">
+        <div class="ending-card">
+          <p class="ending-kicker">雾散 · 天明</p>
+          <h3>第一班渡船，出发了。</h3>
+          <p id="ending-text"></p>
+          <p id="ending-stats"></p>
+          <button id="btn-again" type="button">再渡一次</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <section id="lower">
+    <div id="dialogue" aria-live="polite">
+      <div id="speaker-row">
+        <span id="speaker">旁白</span>
+        <span id="dialogue-hint">点击或回车继续</span>
+      </div>
+      <p id="dialogue-text"></p>
+      <div id="choices" role="group" aria-label="对话选项"></div>
+    </div>
+    <div id="inventory" aria-label="物品栏">
+      <div class="inventory-label">物品</div>
+      <div id="inventory-slots"></div>
+      <p id="inventory-tip">点选物品，再点场景里的东西使用；双击物品查看。</p>
+    </div>
+  </section>
+
+  <footer id="footbar">
+    <span>进度自动保存 · 键盘全程可玩</span>
+    <span id="save-state">尚未开始</span>
+  </footer>
+</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>

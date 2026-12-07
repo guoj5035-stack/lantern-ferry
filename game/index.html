@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>夜渡人 · The Night Ferryman</title>
-<meta name="description" content="《夜渡人》——一款手绘风点击冒险游戏：点亮引航灯，解开雾锁，渡雾而行。">
+<meta name="description" content="《夜渡人》——一款手绘风点击冒险游戏：点亮引航灯，解开雾锁与潮汐锁，送魂过河，或承下整条河。双结局。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='20' fill='%23ffb84d'/%3E%3Ctext x='24' y='32' font-size='22' text-anchor='middle' fill='%23231300'%3E%E7%81%AF%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -19,6 +20,7 @@
     </div>
     <div id="scene-name" aria-live="polite">渡口</div>
     <nav class="top-actions" aria-label="游戏菜单">
+      <button id="btn-log" type="button" title="渡口日志 (L)">日志<span id="log-badge" hidden>新</span></button>
       <button id="btn-hint" type="button" title="提示 (H)">提示</button>
       <button id="btn-sound" type="button" title="声音 (M)" aria-pressed="true">声音开</button>
       <button id="btn-restart" type="button" title="重新开始">重开</button>
@@ -39,15 +41,15 @@
 
       <section id="title-screen" aria-label="标题画面">
         <div class="title-card">
-          <p class="title-kicker">手绘点击冒险 · POINT &amp; CLICK</p>
+          <p class="title-kicker">手绘点击冒险 · POINT &amp; CLICK · 双结局</p>
           <h2>夜渡人</h2>
           <p class="title-sub">The Night Ferryman</p>
-          <p class="title-story">雾起三夜，引航灯熄。学徒阿渡要在天亮之前点亮灯塔、解开雾锁，把定雾珠送回河神祠——否则渡船再也过不了河。</p>
+          <p class="title-story">雾起三夜，引航灯熄。学徒阿渡要在天亮之前点亮灯塔、解开雾锁与潮汐锁，把定雾珠送回河神祠。祠里还供着一盏引魂灯——点亮它，是送沈伯的女儿过河，还是把灯交给无名渡客，承下整条河？</p>
           <div class="title-buttons">
             <button id="btn-start" type="button">开始渡河</button>
             <button id="btn-continue" type="button" hidden>继续上次</button>
           </div>
-          <p class="title-help">鼠标点击热点探索 · 方向键 / Tab 移动焦点 · 回车确认 · 数字键选对话 · H 提示 · M 静音</p>
+          <p class="title-help">鼠标点击热点探索 · 方向键 / Tab 移动焦点 · 回车确认 · 数字键选对话 · L 日志 · H 提示 · M 静音</p>
         </div>
       </section>
 
@@ -64,10 +66,42 @@
         </div>
       </section>
 
+      <section id="tidal-panel" hidden aria-label="潮汐石碑">
+        <div class="puzzle-card">
+          <h3>潮汐石碑 · 三石锁</h3>
+          <p class="puzzle-note" id="tidal-note">石碑上刻着三道水痕：涨、平、落。今夜的水痕在哪一道，碑上写着；钟报的时辰，渡口的老钟知道。按次序按下三块潮汐石。</p>
+          <div id="tide-seq" aria-live="polite"></div>
+          <div id="tide-row"></div>
+          <div class="puzzle-buttons">
+            <button id="btn-tide-reset" type="button">重排</button>
+            <button id="btn-tide-close" type="button">离开石碑</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="log-panel" hidden aria-label="渡口日志">
+        <div class="log-card">
+          <div class="log-head">
+            <h3>渡口日志</h3>
+            <button id="btn-log-close" type="button">合上日志</button>
+          </div>
+          <p class="log-objective"><span class="objective-label">目标</span><span id="log-objective-text"></span></p>
+          <h4>已记下的线索</h4>
+          <ul id="log-clues"></ul>
+          <h4>提示（越往后越直白）</h4>
+          <div class="hint-tiers" role="group" aria-label="提示强度">
+            <button type="button" class="hint-tier" data-tier="1">一档 · 指个方向</button>
+            <button type="button" class="hint-tier" data-tier="2">二档 · 说清地点</button>
+            <button type="button" class="hint-tier" data-tier="3">三档 · 一步一步</button>
+          </div>
+          <p id="log-hint-text" aria-live="polite">卡住了再看提示。先在场景里多点点，和沈伯多聊聊。</p>
+        </div>
+      </section>
+
       <section id="ending-panel" hidden aria-label="结局">
         <div class="ending-card">
-          <p class="ending-kicker">雾散 · 天明</p>
-          <h3>第一班渡船，出发了。</h3>
+          <p class="ending-kicker" id="ending-kicker">雾散 · 天明</p>
+          <h3 id="ending-title">第一班渡船，出发了。</h3>
           <p id="ending-text"></p>
           <p id="ending-stats"></p>
           <button id="btn-again" type="button">再渡一次</button>
@@ -88,12 +122,12 @@
     <div id="inventory" aria-label="物品栏">
       <div class="inventory-label">物品</div>
       <div id="inventory-slots"></div>
-      <p id="inventory-tip">点选物品，再点场景里的东西使用；双击物品查看。</p>
+      <p id="inventory-tip">点选物品，再点场景里的东西使用；双击物品查看。按 L 打开渡口日志。</p>
     </div>
   </section>
 
   <footer id="footbar">
-    <span>进度自动保存 · 键盘全程可玩</span>
+    <span>进度自动保存 · 键盘全程可玩 · 双结局</span>
     <span id="save-state">尚未开始</span>
   </footer>
 </div>
